@@ -17,6 +17,7 @@ export interface ReleaseInfo {
   htmlUrl: string;
   assets: ReleaseAsset[];
   primaryAsset: ReleaseAsset | null;
+  updaterAsset: ReleaseAsset | null;
   totalDownloads: number;
   isFallback: boolean;
 }
@@ -59,6 +60,7 @@ const FALLBACK_RELEASE: ReleaseInfo = {
     downloadCount: 0,
     downloadUrl: `${GITHUB_REPO_URL}/releases/download/v1.0.0/HimServ-v1.0.0-Portable-Win64.zip`,
   },
+  updaterAsset: null,
   totalDownloads: 0,
   isFallback: true,
 };
@@ -77,6 +79,12 @@ function mapRelease(raw: GitHubApiRelease): ReleaseInfo {
     assets[0] ??
     null;
 
+  const updaterAsset =
+    assets.find((a) => {
+      const lower = a.name.toLowerCase();
+      return lower.endsWith(".exe") && !lower.includes("setup");
+    }) ?? null;
+
   const totalDownloads = assets.reduce((sum, a) => sum + a.downloadCount, 0);
 
   return {
@@ -87,6 +95,7 @@ function mapRelease(raw: GitHubApiRelease): ReleaseInfo {
     htmlUrl: raw.html_url,
     assets,
     primaryAsset,
+    updaterAsset,
     totalDownloads,
     isFallback: false,
   };
@@ -99,7 +108,7 @@ export async function getAllReleases(): Promise<ReleaseInfo[]> {
         Accept: "application/vnd.github+json",
         "User-Agent": "HimServ-Website",
       },
-      next: { revalidate: 300 },
+      next: { revalidate: 60 },
     };
 
     const res = await fetch(

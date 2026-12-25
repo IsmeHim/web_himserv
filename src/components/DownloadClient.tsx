@@ -8,6 +8,7 @@ import {
   HardDrive,
   History,
   Package,
+  RefreshCw,
 } from "lucide-react";
 import { useLanguage } from "@/components/LanguageProvider";
 import { formatBytes, type ReleaseInfo } from "@/lib/github";
@@ -16,6 +17,7 @@ export function DownloadClient({ releases }: { releases: ReleaseInfo[] }) {
   const { t, locale } = useLanguage();
   const latest = releases[0];
   const primaryHref = latest.primaryAsset?.downloadUrl ?? latest.htmlUrl;
+  const updaterHref = latest.updaterAsset?.downloadUrl ?? latest.htmlUrl;
 
   const formatDate = (iso: string) => {
     try {
@@ -85,6 +87,9 @@ export function DownloadClient({ releases }: { releases: ReleaseInfo[] }) {
                 {formatBytes(latest.primaryAsset?.size ?? 0)}
               </span>
             </p>
+            <p className="text-xs text-emerald-300/80">
+              {t.download.newUsersHint}
+            </p>
           </div>
 
           <div className="flex flex-col sm:flex-row gap-3 shrink-0">
@@ -107,6 +112,35 @@ export function DownloadClient({ releases }: { releases: ReleaseInfo[] }) {
               <span>{t.download.viewGithub}</span>
             </a>
           </div>
+        </div>
+
+        {/* Lightweight App-Only Updater Bar for Existing Users */}
+        <div className="mt-6 pt-5 border-t border-slate-800/80 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="space-y-1">
+            <div className="flex items-center gap-2 text-sm font-semibold text-sky-300">
+              <RefreshCw className="w-4 h-4" />
+              <span>{t.download.updaterTitle}</span>
+              {latest.updaterAsset && (
+                <span className="px-1.5 py-0.2 text-[11px] font-mono rounded-md bg-sky-500/15 border border-sky-400/30 text-sky-200">
+                  {formatBytes(latest.updaterAsset.size)}
+                </span>
+              )}
+            </div>
+            <p className="text-xs text-slate-400 leading-relaxed">
+              {t.download.updaterHint}
+            </p>
+          </div>
+
+          <a
+            href={updaterHref}
+            download={latest.updaterAsset ? latest.updaterAsset.name : undefined}
+            target={latest.updaterAsset ? undefined : "_blank"}
+            rel={latest.updaterAsset ? undefined : "noopener noreferrer"}
+            className="btn-tactile inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/35 text-sky-200 shrink-0"
+          >
+            <Download className="w-3.5 h-3.5" />
+            <span>{t.download.updaterBtn}</span>
+          </a>
         </div>
       </motion.div>
 
